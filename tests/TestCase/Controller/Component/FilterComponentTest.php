@@ -16,6 +16,7 @@ namespace PlumSearch\Test\TestCase\Controller\Component;
 use Cake\Controller\ComponentRegistry;
 use Cake\Http\Response;
 use Cake\Http\ServerRequest;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\TableRegistry;
 use Cake\TestSuite\TestCase;
 use PlumSearch\Controller\Component\FilterComponent;
@@ -237,6 +238,52 @@ class FilterComponentTest extends TestCase
         $this->assertEquals(is_countable($this->Controller->viewBuilder()->getVar('articles')) ? count($this->Controller->viewBuilder()->getVar('articles')) : 0, 1);
         $article = $this->Controller->viewBuilder()->getVar('articles')->toArray()[0];
         $this->assertEquals($article->id, 3);
+    }
+
+    /**
+     * Test prg method (other methods without a form post: filtered query like GET)
+     *
+     * @param string $method HTTP method.
+     * @return void
+     * @dataProvider methodsWithoutPostProvider
+     */
+    public function testPrgFiltersWithoutPost(string $method): void
+    {
+        $_SERVER['REQUEST_METHOD'] = $method;
+        $request = new ServerRequest([
+            'environment' => [
+                'REQUEST_METHOD' => $method,
+            ],
+            'webroot' => '/dir/',
+            'params' => [
+                'action' => 'index',
+                'pass' => [],
+            ],
+            'query' => [
+                'title' => 'Third',
+            ],
+        ]);
+        $controller = new ArticlesController($request);
+
+        $query = $controller->Filter->prg($controller->Articles);
+
+        $this->assertInstanceOf(SelectQuery::class, $query);
+        $this->assertSame([3], $query->all()->extract('id')->toList());
+        $this->assertSame($controller->Filter->parameters(), $controller->viewBuilder()->getVar('searchParameters'));
+    }
+
+    /**
+     * Methods that send no search form.
+     *
+     * @return array<string, array<string>>
+     */
+    public static function methodsWithoutPostProvider(): array
+    {
+        return [
+            'GET' => ['GET'],
+            'HEAD' => ['HEAD'],
+            'OPTIONS' => ['OPTIONS'],
+        ];
     }
 
     /**

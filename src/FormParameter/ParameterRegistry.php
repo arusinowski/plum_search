@@ -142,21 +142,12 @@ class ParameterRegistry extends ObjectRegistry
      */
     public function data(?string $name = null): mixed
     {
-        if ($this->_Controller->getRequest()->is('get')) {
-            if (empty($name)) {
-                return $this->_Controller->getRequest()->getQueryParams();
-            } else {
-                return $this->_Controller->getRequest()->getQuery($name);
-            }
-        } elseif ($this->_Controller->getRequest()->is(['post', 'put'])) {
-            if (empty($name)) {
-                return $this->_Controller->getRequest()->getData($this->formName);
-            } else {
-                return $this->_Controller->getRequest()->getData($this->fieldName($name));
-            }
+        $request = $this->_Controller->getRequest();
+        if ($request->is(['post', 'put'])) {
+            return $request->getData(empty($name) ? $this->formName : $this->fieldName($name));
         }
 
-        return null;
+        return empty($name) ? $request->getQueryParams() : $request->getQuery($name);
     }
 
     /**

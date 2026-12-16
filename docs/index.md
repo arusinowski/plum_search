@@ -365,7 +365,7 @@ Parameters can be removed using the `removeParam` method:
 $this->Filter->removeParam('status');
 ```
 
-The component provides a `prg` method that implements the Post-Redirect-Get pattern. For POST requests, it builds a redirect URL with search parameters and performs the redirect. For GET requests, it applies the filters finder to the provided table or query and returns the filtered query:
+The component provides a `prg` method that implements the Post-Redirect-Get pattern. For POST requests, it builds a redirect URL with search parameters and performs the redirect. For other requests (GET, HEAD, OPTIONS), it applies the filters finder to the provided table or query and returns the filtered query:
 
 ```php
 public function index()

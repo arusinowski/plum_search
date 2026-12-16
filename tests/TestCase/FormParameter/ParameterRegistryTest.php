@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 namespace PlumSearch\Test\TestCase\FormParameter;
 
+use Cake\Controller\Controller;
 use Cake\Http\ServerRequest;
 use Cake\TestSuite\TestCase;
 use PlumSearch\FormParameter\Exception\MissingParameterException;
@@ -91,5 +92,40 @@ class ParameterRegistryTest extends TestCase
         $this->ParameterRegistry->load('name', ['className' => 'Input']);
         $this->expectException(RuntimeException::class);
         $this->ParameterRegistry->load('name', ['className' => 'Select']);
+    }
+
+    /**
+     * Test data method: POST and PUT read the posted form, other methods the query string
+     *
+     * @param string $method HTTP method.
+     * @param string $expected Value of the parameter.
+     * @return void
+     * @dataProvider dataProvider
+     */
+    public function testData(string $method, string $expected): void
+    {
+        $registry = new ParameterRegistry(new Controller(new ServerRequest([
+            'environment' => ['REQUEST_METHOD' => $method],
+            'query' => ['name' => 'query'],
+            'post' => ['name' => 'form'],
+        ])));
+
+        $this->assertSame($expected, $registry->data('name'));
+    }
+
+    /**
+     * Methods with the source of their values.
+     *
+     * @return array<string, array<string>>
+     */
+    public static function dataProvider(): array
+    {
+        return [
+            'GET' => ['GET', 'query'],
+            'HEAD' => ['HEAD', 'query'],
+            'OPTIONS' => ['OPTIONS', 'query'],
+            'POST' => ['POST', 'form'],
+            'PUT' => ['PUT', 'form'],
+        ];
     }
 }

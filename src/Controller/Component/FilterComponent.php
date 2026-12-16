@@ -132,8 +132,8 @@ class FilterComponent extends Component
 
     /**
      * Implements Post Redirect Get flow method.
-     * For POST requests builds redirection url and perform redirect to get action.
-     * For GET requests add filters finder to passed into the method query and returns it.
+     * For POST and PUT requests builds redirection url and perform redirect to get action.
+     * For other requests (GET, HEAD, OPTIONS) add filters finder to passed into the method query and returns it.
      *
      * @param \Cake\ORM\Table|\Cake\ORM\Query\SelectQuery $table Table instance.
      * @param array $options Search parameters.
@@ -151,13 +151,13 @@ class FilterComponent extends Component
         ]);
         if ($this->_controller->getRequest()->is(['post', 'put'])) {
             $this->_redirect($action);
-        } elseif ($this->_controller->getRequest()->is('get')) {
-            $this->_setViewData($formName);
 
-            return $table->find('filters', params: $this->values());
+            return $table;
         }
 
-        return $table;
+        $this->_setViewData($formName);
+
+        return $table->find('filters', params: $this->values());
     }
 
     /**

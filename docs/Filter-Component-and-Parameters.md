@@ -27,7 +27,7 @@ Other options depend from Param class.
     $this->Filter->removeParam('field']);
 ```
 
-* ```prg($table, $options = [])``` - Implements Post Redirect Get flow method. For POST requests build a redirection url and perform redirection to get action. For GET requests add filters finder to pass into the method query and return it.
+* ```prg($table, $options = [])``` - Implements Post Redirect Get flow method. For POST requests build a redirection url and perform redirection to get action. For other requests (GET, HEAD, OPTIONS) add filters finder to pass into the method query and return it.
 
 ```php
     public function index()
